@@ -1,98 +1,175 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function App() {
 
-export default function HomeScreen() {
+  const [nombre, setNombre] = useState("");
+  const [edad, setEdad] = useState("");
+  const [mostrarResultado, setMostrarResultado] = useState(false);
+
+  const edadNumerica = parseInt(edad) || 0;
+  const esMayor = edadNumerica >= 18;
+
+  const generarSaludo = (nombre: string) => {
+    return `¡Hola ${nombre}! Bienvenido a React Native`;
+  };
+
+  const verResultados = () => {
+    if (nombre.trim() === "" || edad === "") {
+      alert("Por favor completa nombre y edad");
+      return;
+    }
+    setMostrarResultado(true);
+  };
+
+  const volver = () => {
+    setMostrarResultado(false);
+  };
+
+  // Pantalla 1: Ingreso de datos
+  if (!mostrarResultado) {
+    return (
+      <ScrollView style={styles.container}>
+        <Text style={styles.titulo}>Ejercicios Fundamentos</Text>
+
+        <View style={styles.card}>
+          <Text style={styles.subtitulo}>Ingresa tus datos</Text>
+
+          <Text style={styles.label}>Nombre:</Text>
+          <TextInput
+            style={styles.input}
+            value={nombre}
+            onChangeText={setNombre}
+            placeholder="Escribe tu nombre"
+          />
+
+          <Text style={styles.label}>Edad:</Text>
+          <TextInput
+            style={styles.input}
+            value={edad}
+            onChangeText={setEdad}
+            placeholder="Escribe tu edad"
+            keyboardType="numeric"
+          />
+
+          <TouchableOpacity style={styles.boton} onPress={verResultados}>
+            <Text style={styles.textoBoton}>Ver Resultados</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // Pantalla 2: Resultados
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView style={styles.container}>
+      <Text style={styles.titulo}>Resultados</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View style={styles.card}>
+        <Text style={styles.subtitulo}>Sus Datos</Text>
+        <Text style={styles.texto}>{generarSaludo(nombre)}</Text>
+        <Text style={styles.texto}>
+          Nombre: <Text style={styles.bold}>{nombre}</Text>
+        </Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.subtitulo}></Text>
+        <Text style={styles.texto}>Edad: {edadNumerica} años</Text>
+        <Text style={[styles.resultado, esMayor ? styles.mayor : styles.menor]}>
+          {esMayor ? "Mayor de edad" : "Menor de edad"}
+        </Text>
+      </View>
+
+      <TouchableOpacity style={styles.botonVolver} onPress={volver}>
+        <Text style={styles.textoBoton}>Volver a ingresar datos</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+    backgroundColor: '#f0f2f5',
+    padding: 20,
+    paddingTop: 60,
+  },
+  titulo: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 30,
+    color: '#1e3a8a',
+  },
+  card: {
+    backgroundColor: 'white',
+    padding: 25,
+    borderRadius: 15,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  subtitulo: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#1e40af',
+    marginBottom: 15,
+  },
+  label: {
+    fontSize: 16,
+    marginTop: 10,
+    marginBottom: 5,
+    color: '#333',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 10,
+    padding: 14,
+    fontSize: 17,
+    backgroundColor: '#f9f9f9',
+    marginBottom: 20,
+  },
+  boton: {
+    backgroundColor: '#1e40af',
+    padding: 15,
+    borderRadius: 10,
     alignItems: 'center',
-    gap: 8,
+    marginTop: 10,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  botonVolver: {
+    backgroundColor: '#64748b',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 20,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  textoBoton: {
+    color: 'white',
+    fontSize: 17,
+    fontWeight: 'bold',
+  },
+  texto: {
+    fontSize: 17,
+    marginVertical: 8,
+    color: '#333',
+  },
+  bold: {
+    fontWeight: 'bold',
+  },
+  resultado: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginTop: 10,
+  },
+  mayor: {
+    color: 'green',
+  },
+  menor: {
+    color: 'orange',
   },
 });
